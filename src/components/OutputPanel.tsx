@@ -75,19 +75,30 @@ export function OutputPanel({ tsCode, zodCode, jsonSchemaCode, settings, dark }:
         }
     };
 
-    const download = () => {
-        const isJson = active === 'jsonSchema';
-        const blob = new Blob([code], { type: isJson ? 'application/json' : 'text/typescript' });
+    const filename = (id: Tab) =>
+        id === 'jsonSchema' ? 'schema.json' : id === 'ts' ? 'types.ts' : 'schemas.ts';
+
+    const downloadFile = (id: Tab, content: string) => {
+        const isJson = id === 'jsonSchema';
+        const blob = new Blob([content], { type: isJson ? 'application/json' : 'text/typescript' });
         const url = URL.createObjectURL(blob);
         const anchor = document.createElement('a');
 
         anchor.href = url;
-        anchor.download = isJson ? 'schema.json' : active === 'ts' ? 'types.ts' : 'schemas.ts';
+        anchor.download = filename(id);
         document.body.appendChild(anchor);
         anchor.click();
         anchor.remove();
 
         setTimeout(() => URL.revokeObjectURL(url), 0);
+    };
+
+    const download = () => downloadFile(active, code);
+
+    const downloadAll = () => {
+        for (const t of tabs) {
+            downloadFile(t.id, t.id === 'ts' ? tsCode : t.id === 'zod' ? zodCode : jsonSchemaCode);
+        }
     };
 
     return (
@@ -123,6 +134,16 @@ export function OutputPanel({ tsCode, zodCode, jsonSchemaCode, settings, dark }:
                     >
                         Download
                     </button>
+                    {tabs.length > 1 && (
+                        <button
+                            type="button"
+                            onClick={downloadAll}
+                            disabled={![tsCode, zodCode, jsonSchemaCode].some(Boolean)}
+                            className={toolbarButton}
+                        >
+                            Download all
+                        </button>
+                    )}
                 </div>
             </div>
             <div className="min-h-0 flex-1">
