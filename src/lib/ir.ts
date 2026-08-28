@@ -2,7 +2,8 @@
 
 export type IRPrimitiveType = 'string' | 'number' | 'boolean';
 
-export type IRStringFormat = 'date-time' | 'date';
+export type IRStringFormat =
+    'date-time' | 'date' | 'time' | 'email' | 'uri' | 'uuid' | 'ipv4' | 'ipv6';
 
 export const MAX_ENUM_VALUES = 12;
 

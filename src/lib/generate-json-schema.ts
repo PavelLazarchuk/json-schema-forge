@@ -1,5 +1,11 @@
-import { collectEnums, collectObjects, IRNode, IRObject, rootTypeName } from './ir';
+import { collectEnums, collectObjects, IRNode, IRObject, IRStringFormat, rootTypeName } from './ir';
 import { GenerationSettings, nameOptions } from './settings';
+
+function isFormatEnabled(format: IRStringFormat, settings: GenerationSettings): boolean {
+    return format === 'date-time' || format === 'date'
+        ? settings.dateFormat !== 'off'
+        : settings.inferStringFormats;
+}
 
 export function generateJsonSchema(root: IRNode, settings: GenerationSettings): string {
     const schema: Record<string, unknown> = {
@@ -45,7 +51,7 @@ function objectSchema(obj: IRObject, settings: GenerationSettings): Record<strin
 function schemaFor(node: IRNode, settings: GenerationSettings): Record<string, unknown> {
     switch (node.kind) {
         case 'primitive':
-            if (node.type === 'string' && node.format && settings.dateFormat !== 'off') {
+            if (node.type === 'string' && node.format && isFormatEnabled(node.format, settings)) {
                 return { type: 'string', format: node.format };
             }
             if (node.type === 'number' && node.int && settings.inferIntegers) {
@@ -72,7 +78,7 @@ function schemaFor(node: IRNode, settings: GenerationSettings): Record<string, u
                     o.kind === 'primitive' &&
                     o.type === 'string' &&
                     o.format &&
-                    settings.dateFormat !== 'off'
+                    isFormatEnabled(o.format, settings)
             );
 
             if (

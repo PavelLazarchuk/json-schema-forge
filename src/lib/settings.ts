@@ -16,6 +16,7 @@ export interface GenerationSettings {
     dateFormat: 'off' | 'iso-string' | 'date'; // ISO strings: plain, z.string().datetime(), or Date
     inferIntegers: boolean; // whole numbers → z.number().int() / JSON Schema "integer"
     inferEnums: boolean; // repeated string values across arrays → named enum
+    inferStringFormats: boolean; // email/uri/uuid/ipv4/ipv6/time detection
 }
 
 export const DEFAULT_SETTINGS: GenerationSettings = {
@@ -34,6 +35,7 @@ export const DEFAULT_SETTINGS: GenerationSettings = {
     dateFormat: 'iso-string',
     inferIntegers: true,
     inferEnums: false,
+    inferStringFormats: true,
 };
 
 export function nameOptions(settings: GenerationSettings): NameOptions {

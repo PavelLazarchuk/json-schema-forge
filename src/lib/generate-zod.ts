@@ -2,6 +2,7 @@ import {
     collectEnums,
     collectObjects,
     IRNode,
+    IRStringFormat,
     literalSource,
     rootTypeName,
     safePropertyKey,
@@ -58,15 +59,44 @@ function zodPropertyKey(key: string): string {
     return safePropertyKey(key);
 }
 
+function formatZodExpr(format: IRStringFormat): string | undefined {
+    switch (format) {
+        case 'time':
+            return 'z.string().time()';
+        case 'email':
+            return 'z.string().email()';
+        case 'uri':
+            return 'z.string().url()';
+        case 'uuid':
+            return 'z.string().uuid()';
+        case 'ipv4':
+            return 'z.string().ip({ version: "v4" })';
+        case 'ipv6':
+            return 'z.string().ip({ version: "v6" })';
+        default:
+            return undefined;
+    }
+}
+
 function zodExpr(node: IRNode, settings: GenerationSettings): string {
     switch (node.kind) {
         case 'primitive':
-            if (node.type === 'string' && node.format && settings.dateFormat !== 'off') {
-                if (settings.dateFormat === 'date') return 'z.coerce.date()';
+            if (node.type === 'string' && node.format) {
+                if (
+                    (node.format === 'date-time' || node.format === 'date') &&
+                    settings.dateFormat !== 'off'
+                ) {
+                    if (settings.dateFormat === 'date') return 'z.coerce.date()';
 
-                return node.format === 'date-time'
-                    ? 'z.string().datetime({ offset: true })'
-                    : 'z.string().date()';
+                    return node.format === 'date-time'
+                        ? 'z.string().datetime({ offset: true })'
+                        : 'z.string().date()';
+                }
+
+                if (settings.inferStringFormats) {
+                    const expr = formatZodExpr(node.format);
+                    if (expr) return expr;
+                }
             }
             if (node.type === 'number' && node.int && settings.inferIntegers) {
                 return 'z.number().int()';

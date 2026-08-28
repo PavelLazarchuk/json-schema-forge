@@ -125,6 +125,7 @@ export function SettingsBar({ settings, onChange }: Props) {
                 {checkbox('useConst', 'literal types')}
                 {checkbox('inferIntegers', 'integer types')}
                 {checkbox('inferEnums', 'enum detection')}
+                {checkbox('inferStringFormats', 'string formats')}
             </div>
         </div>
     );

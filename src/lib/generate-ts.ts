@@ -50,8 +50,15 @@ function renderObject(obj: IRObject, settings: GenerationSettings): string {
 function renderType(node: IRNode, settings: GenerationSettings): string {
     switch (node.kind) {
         case 'primitive':
-            if (node.type === 'string' && node.format && settings.dateFormat !== 'off') {
-                return settings.dateFormat === 'date' ? 'Date' : `string /* ${node.format} */`;
+            if (node.type === 'string' && node.format) {
+                if (
+                    (node.format === 'date-time' || node.format === 'date') &&
+                    settings.dateFormat !== 'off'
+                ) {
+                    return settings.dateFormat === 'date' ? 'Date' : `string /* ${node.format} */`;
+                }
+
+                if (settings.inferStringFormats) return `string /* ${node.format} */`;
             }
 
             return node.type;
